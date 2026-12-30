@@ -190,7 +190,6 @@ class MockComponentWithState {
 
 // Setup
 global.window = global.window || {};
-global.window.location = { hash: '', origin: 'http://localhost' };
 global.localStorage = {
     data: {},
     getItem(key) { return this.data[key] || null; },

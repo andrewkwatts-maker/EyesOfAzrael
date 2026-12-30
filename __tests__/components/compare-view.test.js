@@ -90,11 +90,6 @@ global.navigator.clipboard = {
 };
 
 // Mock window methods
-global.window.location = {
-    origin: 'http://localhost',
-    pathname: '/',
-    hash: ''
-};
 global.window.print = jest.fn();
 global.window.showToast = jest.fn();
 global.window.AnalyticsManager = {

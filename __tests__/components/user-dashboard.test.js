@@ -49,6 +49,7 @@ const UserDashboard = require('../../js/components/user-dashboard.js');
 describe('UserDashboard Component', () => {
     let dashboard;
     let mockContainer;
+    const reloadPage = jest.fn();
 
     beforeEach(() => {
         // Reset mocks
@@ -69,7 +70,8 @@ describe('UserDashboard Component', () => {
         // Create fresh dashboard instance
         dashboard = new UserDashboard({
             crudManager: mockCRUDManager,
-            auth: mockAuth
+            auth: mockAuth,
+            reloadPage
         });
 
         // Create mock container
@@ -1373,12 +1375,16 @@ describe('UserDashboard Component', () => {
     describe('handleSignIn', () => {
         test('should handle successful sign in', async () => {
             mockAuth.signInWithPopup.mockResolvedValue({ user: { uid: '123' } });
-            // Mock location.reload
-            delete window.location;
-            window.location = { reload: jest.fn(), hash: '' };
 
             await dashboard.handleSignIn();
-            expect(window.location.reload).toHaveBeenCalled();
+            expect(reloadPage).toHaveBeenCalledTimes(1);
+        });
+
+        test('keeps the page open when sign-in fails', async () => {
+            mockAuth.signInWithPopup.mockRejectedValue(new Error('Popup closed'));
+
+            await dashboard.handleSignIn();
+            expect(reloadPage).not.toHaveBeenCalled();
         });
     });
 });

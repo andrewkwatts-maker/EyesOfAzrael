@@ -61,17 +61,6 @@ if (!global.window) {
 }
 global.window.showToast = jest.fn();
 
-// Mock window.location.reload properly
-delete global.window.location;
-global.window.location = {
-    reload: jest.fn(),
-    href: 'http://localhost/',
-    hostname: 'localhost',
-    hash: '',
-    search: '',
-    pathname: '/'
-};
-
 global.window.AnalyticsManager = {
     trackContributionAction: jest.fn()
 };
@@ -82,6 +71,7 @@ const EditEntityModal = require('../../js/components/edit-entity-modal');
 describe('EditEntityModal', () => {
     let modal;
     let container;
+    const reloadPage = jest.fn();
 
     beforeEach(() => {
         // Reset DOM
@@ -93,11 +83,8 @@ describe('EditEntityModal', () => {
         // Reset mocks
         jest.clearAllMocks();
 
-        // Reset window.location mock
-        window.location.reload = jest.fn();
-
         // Create modal instance
-        modal = new EditEntityModal(mockCRUDManager);
+        modal = new EditEntityModal(mockCRUDManager, { reloadPage });
 
         // Mock timers
         jest.useFakeTimers();
@@ -750,16 +737,13 @@ describe('EditEntityModal', () => {
             expect(closeSpy).toHaveBeenCalled();
         });
 
-        test('should refresh entity display on save', async () => {
-            // Arrange
-            const reloadSpy = jest.spyOn(window.location, 'reload');
-
-            // Act
+        test('reloads once after the one-second save confirmation', () => {
             modal.handleSuccess({ success: true });
-            jest.advanceTimersByTime(1500);
+            jest.advanceTimersByTime(999);
+            expect(reloadPage).not.toHaveBeenCalled();
 
-            // Assert
-            expect(reloadSpy).toHaveBeenCalled();
+            jest.advanceTimersByTime(1);
+            expect(reloadPage).toHaveBeenCalledTimes(1);
         });
 
         test('should track edit in analytics', async () => {

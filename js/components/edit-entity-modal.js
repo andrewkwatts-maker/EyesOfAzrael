@@ -26,6 +26,7 @@ class EditEntityModal {
     /**
      * @param {FirebaseCRUDManager} crudManager - CRUD manager instance
      * @param {Object} options - Configuration options
+     * @param {Function} [options.reloadPage] - Refresh the page after a successful save.
      */
     constructor(crudManager, options = {}) {
         this.crudManager = crudManager;
@@ -45,7 +46,8 @@ class EditEntityModal {
             animationDuration: options.animationDuration || 300,
             onClose: options.onClose || null,
             onSave: options.onSave || null,
-            ...options
+            ...options,
+            reloadPage: options.reloadPage ?? (() => window.location.reload())
         };
 
         // Bound event handlers for cleanup
@@ -563,7 +565,7 @@ class EditEntityModal {
             this.close();
 
             // Reload page to show updated content
-            window.location.reload();
+            this.options.reloadPage();
         }, 1000);
     }
 

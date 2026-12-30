@@ -42,9 +42,6 @@ describe('FirebaseEntityRenderer', () => {
         // Mock LinkPrefetcher
         window.LinkPrefetcher = undefined;
 
-        // Mock URLSearchParams
-        window.location.search = '';
-
         // Require the real module
         FirebaseEntityRenderer = require('../../js/entity-renderer-firebase.js');
         renderer = new FirebaseEntityRenderer();

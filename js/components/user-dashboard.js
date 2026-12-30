@@ -9,10 +9,12 @@ class UserDashboard {
      * @param {Object} options - Configuration options
      * @param {FirebaseCRUDManager} options.crudManager - CRUD manager instance
      * @param {firebase.auth.Auth} options.auth - Firebase Auth instance
+     * @param {Function} [options.reloadPage] - Refresh the page after sign-in.
      */
     constructor(options) {
         this.crudManager = options.crudManager;
         this.auth = options.auth;
+        this.reloadPage = options.reloadPage ?? (() => window.location.reload());
 
         // Data stores
         this.submissions = [];
@@ -1076,7 +1078,7 @@ class UserDashboard {
         try {
             const provider = new firebase.auth.GoogleAuthProvider();
             await this.auth.signInWithPopup(provider);
-            window.location.reload();
+            this.reloadPage();
         } catch (error) {
             console.error('[UserDashboard] Sign in error:', error);
             this.showToast('Failed to sign in: ' + error.message, 'error');

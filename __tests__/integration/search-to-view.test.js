@@ -162,7 +162,6 @@ if (!global.window) {
 }
 
 // Ensure window has all necessary mocks
-global.window.location = global.window.location || { origin: 'http://localhost', hash: '' };
 global.window.localStorage = global.window.localStorage || {
     data: {},
     getItem(key) { return this.data[key] || null; },

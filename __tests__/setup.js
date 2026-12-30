@@ -135,7 +135,7 @@ global.window.innerWidth = 1920;
 global.window.innerHeight = 1080;
 global.window.scrollY = 0;
 
-global.window.location = {
+global.window.location ??= {
   href: 'http://localhost/',
   hostname: 'localhost',
   hash: '',
@@ -201,9 +201,13 @@ beforeEach(() => {
   global.localStorage.clear();
   global.sessionStorage.clear();
 
-  // Reset window location
-  global.window.location.hash = '';
-  global.window.location.search = '';
+  // Keep jsdom's native Location and avoid triggering navigation between tests.
+  if (global.window.history) {
+    global.window.history.replaceState(null, '', '/');
+  } else {
+    global.window.location.hash = '';
+    global.window.location.search = '';
+  }
 
   // Reset document title
   global.document.title = 'Test Page';
