@@ -1,4 +1,23 @@
-Next step: Upgrade the direct dev dependency jsdom to ^29.1.1 on main with its lockfile and a regression test for grid serialization. Keep Jest's environment separate.
+Next step: Fix the three Location mocks listed under #30 on Jest 29 and run those suites before upgrading Jest and its environment together.
+
+## Direct jsdom upgrade on main · #33
+
+- Updated the direct dev dependency to ^29.1.1 and locked 29.1.1. Verified with
+  npm ls that jest-environment-jsdom 29.7.0 still uses jsdom 20.0.3. No production
+  package versions changed. LEGAL.txt still covers all 254 versions.
+- __tests__/scripts/grid-submission.test.js runs the real integrator in native
+  Node so its ESM imports work independently of Jest 29. It checks serialized
+  markup for a new grid and one with an ID and existing card assets.
+- The first CI run exposed a shared clock mock. Node suites overwrote
+  perf_hooks.performance.now, leaving 11 benchmark timings as NaN. d409969ca
+  limits that mock to browser tests. The Node regression test failed before the
+  fix and passed alongside the benchmarks, grid tests and lock checks afterward.
+- On Node 22.18.0 and npm 11.5.2, offline npm ci --dry-run --engine-strict
+  and npm install --engine-strict passed with lifecycle scripts disabled.
+  npm run test:ci passed 4,406 tests in 123 suites with coverage thresholds.
+  CSS bundle verification passed. ESLint 10 passed both new tests with explicit
+  rules and found 388 warnings, no errors in unchanged js/ sources.
+  Browser E2E was not run. No dependency PRs were closed.
 
 ## Major version review on 216c15323
 
@@ -8,7 +27,7 @@ Candidate installs used temporary copies of the manifests and disabled lifecycle
 scripts. No dependency changes landed in this review. The three affected Jest
 suites plus the lock and notice checks passed on main (221 tests).
 
-### #33 · Direct jsdom 27.4.0 to 29.1.1 · Ready to upgrade separately
+### #33 · Direct jsdom 27.4.0 to 29.1.1 · Pre-upgrade checks
 
 - The candidate passed an offline `npm ci --dry-run --engine-strict`. The
   supported Node range is `^20.19.0 || ^22.13.0 || >=24.0.0`. The manual
@@ -20,11 +39,7 @@ suites plus the lock and notice checks passed on main (221 tests).
   diagnostics across 61 pages. GridSubmissionIntegrator.addSubmissionCard
   produced byte-identical output across 19 indexes (18 transformed, one
   unchanged because it lacked a grid). No HTML was written.
-- Jest 29 still uses its own jsdom 20.0.3. Test the scripts directly in a Node
-  test environment. Check the generated grid ID, CSS link, deferred script and
-  initialization, including a page with existing assets. Run the full CI suite,
-  check production notices (254 versions unchanged in the trial), then commit
-  and push just this upgrade. [jsdom 29 changes](https://github.com/jsdom/jsdom/releases/tag/29.0.0)
+- [jsdom 29 changes](https://github.com/jsdom/jsdom/releases/tag/29.0.0)
 
 ### #30 · Jest environment 29.7.0 to 30.3.0 · Blocked by Location mocks
 
