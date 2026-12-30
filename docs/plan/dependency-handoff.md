@@ -1,4 +1,25 @@
-Next step: Verify Firebase Admin 13.8.0 authenticated behavior against local emulators using the compatible lock strategy under #31 before upgrading on main.
+Next step: Review the status of dependency PRs #30 through #37 against main
+before closing any that remain open. This upgrade left the PRs untouched.
+
+## Firebase Admin upgraded on main · #31
+
+- Before upgrading, both 12.7.0 and 13.8.0 passed the same Auth and Firestore
+  emulator check. Run `npm run test:admin` with the Firebase CLI and Java on
+  PATH (tested with CLI 15.0.0 and JDK 21). The script requires the demo
+  project and local emulator hosts. It checks password sign-in, custom claims,
+  token verification, a batched Admin write with a server timestamp, an owner
+  read, a denied anonymous read and rejection of a disabled account's token.
+  The installed 13.8.0 passed again. No live Firebase calls or browser E2E.
+- The lock uses @firebase/database-types 1.0.22 and @firebase/util 1.15.3
+  with no permanent override. Recheck engine ranges on lock refresh as
+  described below. LEGAL.txt matches all 269 production versions, with the
+  BSD option for node-forge. npm warned that node-domexception 1.0.0 is
+  deprecated.
+- On Node 22.18.0 and npm 11.5.2, the offline install and a clean npm ci
+  passed with strict engines and lifecycle scripts disabled. All locked
+  engine ranges accept Node 20.19.0 by metadata. CI passed 4,407 tests in
+  123 suites with unchanged coverage. CSS verification, targeted ESLint
+  and checks for missing or nonlocal emulator settings passed.
 
 ## Jest and its environment upgraded together · #30
 
@@ -75,7 +96,7 @@ The original blockers were __tests__/components/user-dashboard.test.js,
 __tests__/components/edit-entity-modal.test.js and
 __tests__/corpus-search/corpus-explorer-url-params.test.js. All three now pass.
 
-### #31 · Firebase Admin 12.7.0 to 13.8.0 · Use a compatible lock
+### #31 · Firebase Admin 12.7.0 to 13.8.0 · Pre-upgrade findings
 
 - A fresh 13.8.0 resolution selected @firebase/database-types 1.0.23, which
   requires @firebase/util 1.15.4. That package requires Node >=24.12.0.
@@ -92,7 +113,7 @@ __tests__/corpus-search/corpus-explorer-url-params.test.js. All three now pass.
   test key, application default credentials construction, app lifecycle, Auth
   access, Firestore references, batch staging and server timestamps. No live
   token exchange, reads or writes. No removed messaging calls found.
-  Check authenticated behavior in an emulator before landing the change.
+  The authenticated emulator checks are recorded above.
   [Admin SDK release notes](https://firebase.google.com/support/release-notes/admin/node)
 
 ## Other PRs
