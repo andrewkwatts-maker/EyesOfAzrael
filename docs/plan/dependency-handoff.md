@@ -1,4 +1,27 @@
-Next step: Fix the three Location mocks listed under #30 on Jest 29 and run those suites before upgrading Jest and its environment together.
+Next step: Verify Firebase Admin 13.8.0 authenticated behavior against local emulators using the compatible lock strategy under #31 before upgrading on main.
+
+## Jest and its environment upgraded together · #30
+
+- 860e1f1c3 made page reloads injectable in UserDashboard and EditEntityModal.
+  Successful sign-in reloads once, rejected sign-in stays on the page and the
+  edit modal waits one second after saving. Browser tests keep the real Location
+  and use history.replaceState for query parameters and resets. On Jest 29.7.0,
+  523 tests passed across eight focused suites including the three below.
+- Jest and jest-environment-jsdom are both locked to 30.3.0. npm ls verified
+  that the environment uses jsdom 26.1.0 and direct jsdom stays at 29.1.1.
+  The first run passed but logged 60 navigation errors from Object.assign in
+  entity-card-quick-view.test.js. Removing its redundant Location assignment
+  eliminated all 60. The remaining jsdom diagnostics concern canvas getContext
+  (twice) and pseudo-element getComputedStyle (once).
+- On Node 22.18.0 and npm 11.5.2, strict npm install and offline npm ci
+  --dry-run passed with lifecycle scripts disabled. All locked engine ranges
+  accept Node 20.19.0. npm run test:ci passed 4,407 tests in 123 suites with
+  unchanged thresholds (59.35% statements, 48.37% branches, 58.95% functions,
+  60.77% lines). CSS bundle verification and targeted ESLint checks passed.
+  No browser E2E or emulator runs. No dependency PRs closed.
+- LEGAL.txt still covers all 254 production versions. Added dev versions use
+  permissive licenses. npm warned that glob 10.5.0 is deprecated. Jest's
+  reporters, config and runtime each request ^10.5.0. No override was added.
 
 ## Direct jsdom upgrade on main · #33
 
@@ -41,24 +64,16 @@ suites plus the lock and notice checks passed on main (221 tests).
   unchanged because it lacked a grid). No HTML was written.
 - [jsdom 29 changes](https://github.com/jsdom/jsdom/releases/tag/29.0.0)
 
-### #30 · Jest environment 29.7.0 to 30.3.0 · Blocked by Location mocks
+### #30 · Jest environment 29.7.0 to 30.3.0 · Pre-upgrade findings
 
 The PR's environment with Jest 29.7.0 and a matching Jest 30.3.0 pair each
 passed 118 of 121 suites. One assertion failed and two suites could not load.
 Both candidates use jsdom 26.1.0. Changing the direct jsdom version cannot
 fix these failures. [Jest 30 migration guide](https://jestjs.io/docs/upgrading-to-jest30)
 
-- __tests__/components/user-dashboard.test.js:1377 replaces window.location.
-  The reload assertion at line 1381 receives the real function.
-- __tests__/components/edit-entity-modal.test.js:755 spies on read-only reload.
-  Test both components through a mockable reload function, retaining assertions
-  that successful actions trigger it. The calls are at js/components/user-dashboard.js:1079
-  and js/components/edit-entity-modal.js:566.
-- __tests__/corpus-search/corpus-explorer-url-params.test.js:30 redefines
-  location. Use history.replaceState with same-origin paths to set and clear
-  queries. Review __tests__/setup.js:140 and 206–208 for the same assumption.
-- Run those suites on 29 first, then upgrade Jest and its environment together
-  and run npm run test:ci with the existing coverage thresholds.
+The original blockers were __tests__/components/user-dashboard.test.js,
+__tests__/components/edit-entity-modal.test.js and
+__tests__/corpus-search/corpus-explorer-url-params.test.js. All three now pass.
 
 ### #31 · Firebase Admin 12.7.0 to 13.8.0 · Use a compatible lock
 

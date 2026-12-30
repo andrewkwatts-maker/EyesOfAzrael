@@ -27,13 +27,10 @@ describe('EntityCardQuickView', () => {
         document.body.innerHTML = '';
 
         // Reset window objects
-        global.window = Object.assign(global.window || {}, {
+        Object.assign(window, {
             EyesOfAzrael: undefined,
             EntityQuickViewModal: undefined,
-            EntityCardQuickView: undefined,
-            location: {
-                hash: ''
-            }
+            EntityCardQuickView: undefined
         });
 
         // Mock Firestore
