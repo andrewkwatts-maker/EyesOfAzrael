@@ -109,22 +109,20 @@ global.firebase = {
 global.mockFirebaseUser = mockUser;
 global.mockFirestore = mockFirestore;
 
-// Mock Performance API
-if (!global.performance) {
-  global.performance = {};
+// Node shares its performance clock with every suite on the worker.
+if (global.window) {
+  global.performance.timing = {
+    navigationStart: 1000,
+    loadEventEnd: 2000,
+    domContentLoadedEventEnd: 1500,
+    domainLookupStart: 1100,
+    domainLookupEnd: 1150,
+    connectStart: 1200,
+    connectEnd: 1250
+  };
+
+  global.performance.now = jest.fn(() => Date.now());
 }
-
-global.performance.timing = {
-  navigationStart: 1000,
-  loadEventEnd: 2000,
-  domContentLoadedEventEnd: 1500,
-  domainLookupStart: 1100,
-  domainLookupEnd: 1150,
-  connectStart: 1200,
-  connectEnd: 1250
-};
-
-global.performance.now = jest.fn(() => Date.now());
 
 // Mock window objects
 global.window = global.window || {};
